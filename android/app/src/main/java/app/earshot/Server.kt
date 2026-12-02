@@ -66,12 +66,38 @@ object Server {
         return "${j.optString("model")} on $where"
     }
 
+    @Volatile private var lastFollow = 0L
+
+    /**
+     * The server tells us its current address in /api/status. When it changed (for example the user
+     * turned on Earshot Anywhere and the server now has https://name.earshot.app), check the new
+     * address with our token and move to it. So the phone follows without scanning a new QR code.
+     * Runs at most every 10 minutes; any failure just keeps the old address.
+     */
+    fun follow(s: Settings) {
+        val now = System.currentTimeMillis()
+        if (now - lastFollow < 10 * 60_000) return
+        lastFollow = now
+        try {
+            val c = open(s.serverUrl, s.serverToken, "/api/status")
+            if (c.responseCode != 200) return
+            val url = normalize(JSONObject(c.body()).optString("url"))
+            if (url.isEmpty() || url == s.serverUrl) return
+            val info = check(url, s.serverToken)   // the new address answers and takes our token
+            s.serverUrl = url
+            s.serverInfo = info
+        } catch (_: Exception) {
+            // not reachable now, or the new address does not work yet: keep the old one
+        }
+    }
+
     /**
      * Sends one chunk (unless it was sent already) and waits for its transcript. Returns null when
      * [keepGoing] turns false while waiting (the server keeps working; the next call picks it up).
      */
     fun transcribe(s: Settings, session: Long, idx: File, call: Boolean, keepGoing: () -> Boolean,
                    progress: (String) -> Unit): List<Speech.Out>? {
+        follow(s)
         val base = s.serverUrl
         val token = s.serverToken
         val pcm = File(idx.path.removeSuffix(".idx") + ".pcm")

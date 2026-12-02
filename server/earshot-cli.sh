@@ -30,6 +30,7 @@ print(f"  Free disk:   {s[\"disk_free_gb\"]} GB")' 2>/dev/null
   restart) systemctl restart earshot && echo "Restarted." ;;
   stop)    systemctl stop earshot && echo "Stopped. Start again: earshot restart" ;;
   remote)  bash "$APP_DIR/server/install.sh" --remote ;;
+  anywhere) py -m earshot.anywhere "${@:2}" ;;
   update)  bash "$APP_DIR/server/install.sh" --update ;;
   new-token)
     read -r -p "Make a new access token? The phone and AI tools must be connected again. [y/N] " a
@@ -42,6 +43,7 @@ print(f"  Free disk:   {s[\"disk_free_gb\"]} GB")' 2>/dev/null
 earshot status      is it running, what is it doing
 earshot token       show the access token (for the web portal)
 earshot pair        phone QR code and AI tool address (pair phone / pair ai)
+earshot anywhere    paid address from anywhere, one code (anywhere off / anywhere status)
 earshot remote      set up access from outside your home (Cloudflare or Tailscale)
 earshot update      get the newest version and restart
 earshot logs        follow the server log (Ctrl+C to stop)

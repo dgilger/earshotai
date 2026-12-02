@@ -1,0 +1,28 @@
+# Earshot Anywhere relay: a Cloudflare Worker on YOUR Cloudflare account.
+# It sells "anywhere access": each paying user's self-hosted Earshot server gets
+# https://<name>.<DOMAIN> through a Cloudflare Tunnel that this Worker makes and deletes.
+# Setup: see README.md in this folder.
+name = "earshot-anywhere"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# The Worker's own address, for example https://anywhere.earshot.app (README step 5).
+# routes = [{ pattern = "anywhere.earshot.app", custom_domain = true }]
+
+[vars]
+DOMAIN = "earshot.app"          # user addresses are https://<name>.<DOMAIN>
+PRICE_TEXT = "$6 a month"       # shown on the web pages only; the real price is set in Stripe
+MAX_TUNNELS = "950"             # Cloudflare gives 1,000 tunnels per account free; more cost $4.50 each a month
+# STRIPE_PAYMENT_LINK = "https://buy.stripe.com/..."
+# CF_ACCOUNT_ID = ""
+# CF_ZONE_ID = ""
+# Secrets (set with `npx wrangler secret put NAME`, never in this file):
+#   CF_API_TOKEN           Cloudflare API token: Account > Cloudflare Tunnel > Edit, Zone > DNS > Edit
+#   ADMIN_TOKEN            long random string for the /admin endpoints
+#   STRIPE_SECRET_KEY      sk_live_... (restricted key with Checkout Sessions: Read is enough)
+#   STRIPE_WEBHOOK_SECRET  whsec_...
+
+[[d1_databases]]
+binding = "DB"
+database_name = "earshot-anywhere"
+database_id = "REPLACE-WITH-ID-FROM-wrangler-d1-create"
