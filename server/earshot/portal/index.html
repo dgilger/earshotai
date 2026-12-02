@@ -73,7 +73,7 @@
     <div id="v-connect" class="view">
       <div class="note hidden" id="localNote">
         This server has no https address yet, so the phone can only reach it on your home Wi-Fi.
-        To use it from anywhere, run <code>sudo earshot remote</code> on the server.
+        To use it from anywhere, turn on <b>Anywhere access</b> below, or run <code>sudo earshot remote</code> on the server for the free ways.
       </div>
       <h2>Phone</h2>
       <div class="panel">
@@ -90,6 +90,33 @@
             <div class="copy"><code id="pUrl"></code><button data-copy="pUrl">Copy</button></div>
             <div class="copy"><code id="pTok"></code><button data-copy="pTok">Copy</button></div>
           </div>
+        </div>
+      </div>
+
+      <h2>Anywhere access</h2>
+      <div class="panel" id="aw">
+        <div id="awOff">
+          <p style="margin-top:0">Reach this server from any place: mobile data, work, travel. You get an address like
+            <code>https://<span id="awEx">your-name</span>.<span id="awDom">earshot.app</span></code>. No account, no router changes, no VPN.</p>
+          <div class="aw-form">
+            <label class="label" for="awCode">Access code</label>
+            <input type="text" id="awCode" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+            <label class="label" for="awName">Your name for the address</label>
+            <input type="text" id="awName" placeholder="for example dillon" autocomplete="off" spellcheck="false" maxlength="30">
+            <div class="muted small" id="awNameMsg">&nbsp;</div>
+          </div>
+          <div class="row"><button class="primary" id="awGo">Turn on</button>
+            <a class="small" id="awBuy" target="_blank" rel="noopener">No code? Get one</a></div>
+          <div class="err" id="awErr"></div>
+          <p class="muted small" style="margin-bottom:0">Your recordings stay on this server. The connection uses https through Cloudflare.
+            Free ways (Tailscale or your own Cloudflare account): <code>sudo earshot remote</code>.</p>
+        </div>
+        <div id="awOn" class="hidden">
+          <div class="row"><span class="dot" id="awDot"></span><b id="awUrl"></b></div>
+          <p class="small muted" id="awMsg"></p>
+          <p class="small" id="awNext">The phone moves to this address by itself the next time it reaches the server on your home Wi-Fi.
+            Or scan the new QR code above.</p>
+          <div class="row"><button class="danger" id="awStop">Turn off</button></div>
         </div>
       </div>
 

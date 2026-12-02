@@ -48,8 +48,18 @@ Needs: 4 GB memory (8 GB+ better), 8 GB free disk. A GPU is optional (about 10×
 
 ## Away from home, without a VPN
 
-The phone needs an https address on the internet. The installer offers two free ways. Neither
-needs router changes or port forwarding, and the phone needs no extra app:
+The phone needs an https address on the internet. None of the ways below need router changes or
+port forwarding, and the phone needs no extra app.
+
+**Earshot Anywhere (paid, the easiest).** Portal → **Connect** → **Anywhere access**: paste your access
+code, pick a name, click **Turn on**. The server gets `https://<name>.earshot.app` in about 10 seconds.
+No account and no domain. Or on the server: `sudo earshot anywhere` (`off` / `status`).
+The server runs Cloudflare's connector (`cloudflared`) by itself (downloaded once to `/var/lib/earshot/bin`
+if it is not installed). The phone moves to the new address by itself the next time it reaches the
+server. When the subscription ends, the server goes back to the address it had before.
+Like Cloudflare Tunnel below, Cloudflare decrypts the traffic on its servers.
+
+The two free ways:
 
 | | Tailscale Funnel (recommended) | Cloudflare Tunnel |
 |---|---|---|
@@ -118,6 +128,7 @@ Or run `sudo earshot update` on the server.
 sudo earshot status      is it running, what is it doing
 sudo earshot token       show the access token (to sign in to the portal)
 sudo earshot pair        phone QR code and AI address again
+sudo earshot anywhere    paid address from anywhere with one code (anywhere off / anywhere status)
 sudo earshot remote      set up access from outside your home
 sudo earshot update      newest version from GitHub, then restart
 sudo earshot logs        follow the log
@@ -136,6 +147,7 @@ sudo earshot uninstall   remove (asks before deleting transcripts)
 | `/var/lib/earshot/models` | speech models |
 | `/var/lib/earshot/token` | access token |
 | `/var/lib/earshot/settings.json` | settings changed in the portal |
+| `/var/lib/earshot/anywhere.json` | Earshot Anywhere address and tunnel token |
 | `/etc/earshot/earshot.env` | port, data folder, GPU library path |
 
 Audio is deleted after transcription unless "Keep audio files" is on (portal → Server).

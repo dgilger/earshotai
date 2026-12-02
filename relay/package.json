@@ -1,0 +1,9 @@
+{
+  "name": "earshot-anywhere",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --no-warnings --test test/*.test.mjs",
+    "deploy": "wrangler deploy"
+  }
+}

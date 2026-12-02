@@ -154,7 +154,61 @@ async function showConnect() {
   $('mBase').textContent = p.url + '/mcp';
   $('ccCmd').textContent = `claude mcp add --transport http earshot ${p.mcp_url}`;
   $('localNote').classList.toggle('hidden', !p.local);
+  showAnywhere();
 }
+
+// ---- anywhere access (paid address) ----
+let awTimer = null;
+async function showAnywhere(a) {
+  a = a || await api('/api/anywhere');
+  $('awBuy').href = a.buy_url;
+  $('awDom').textContent = a.domain;
+  const on = ['on', 'starting', 'error'].includes(a.state) && a.url;
+  $('awOff').classList.toggle('hidden', !!on);
+  $('awOn').classList.toggle('hidden', !on);
+  if (on) {
+    $('awUrl').textContent = a.url;
+    $('awDot').className = 'dot ' + (a.state === 'on' ? 'ok' : a.state === 'error' ? 'bad' : 'busy');
+    $('awMsg').textContent = a.state === 'on' ? 'Connected. Your phone can reach this server from anywhere.' : a.message;
+    $('awNext').classList.toggle('hidden', a.state !== 'on');
+  } else {
+    $('awErr').textContent = a.state === 'ended' ? a.message + ' Paste a new code to turn it on again.' : '';
+  }
+  clearTimeout(awTimer);
+  if (a.state === 'starting' && location.hash === '#/connect') awTimer = setTimeout(() => showConnect(), 3000);
+}
+let nameTimer = null;
+$('awName').oninput = () => {
+  const n = $('awName').value.trim().toLowerCase();
+  $('awEx').textContent = n || 'your-name';
+  clearTimeout(nameTimer);
+  $('awNameMsg').innerHTML = '&nbsp;';
+  if (n.length < 3) return;
+  nameTimer = setTimeout(async () => {
+    try {
+      const r = await api('/api/anywhere/name?name=' + encodeURIComponent(n));
+      $('awNameMsg').textContent = r.ok ? 'Free: ' + r.url : r.error;
+    } catch (_) {}
+  }, 400);
+};
+$('awGo').onclick = async () => {
+  const b = $('awGo');
+  $('awErr').textContent = '';
+  if (!$('awCode').value.trim() || !$('awName').value.trim()) { $('awErr').textContent = 'Paste your code and type a name.'; return; }
+  b.disabled = true; b.textContent = 'Turning on… (up to 30 s)';
+  try {
+    await api('/api/anywhere', { method: 'POST', json: { code: $('awCode').value, name: $('awName').value } });
+    $('awCode').value = '';
+    await showConnect();
+  } catch (e) {
+    $('awErr').textContent = e.message;
+  } finally { b.disabled = false; b.textContent = 'Turn on'; }
+};
+$('awStop').onclick = async () => {
+  if (!confirm('Turn off Anywhere access? The phone then reaches this server on your home Wi-Fi only. Your code still works if you want to turn it on again.')) return;
+  await api('/api/anywhere', { method: 'DELETE' });
+  await showConnect();
+};
 document.addEventListener('click', async (e) => {
   const id = e.target.dataset && e.target.dataset.copy;
   if (id) { await navigator.clipboard.writeText($(id).textContent); flash(e.target, 'Copied'); }

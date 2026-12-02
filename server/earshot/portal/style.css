@@ -103,6 +103,8 @@ ol.steps { padding-left: 20px; margin: 8px 0; } ol.steps li { margin: 6px 0; }
 .copy { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
 .copy code { flex: 1; padding: 8px 10px; white-space: normal; word-break: break-all; }
 .note { border-left: 2px solid var(--warn); padding: 4px 0 4px 12px; color: var(--muted); font-size: 13px; margin: 12px 0; }
+.aw-form { display: grid; gap: 6px; max-width: 420px; margin: 16px 0 12px; }
+.aw-form .label { margin-top: 6px; }
 .toggle { display: flex; align-items: center; gap: 10px; padding: 8px 0; cursor: pointer; }
 .toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
 .center { min-height: 80vh; display: grid; place-items: center; }

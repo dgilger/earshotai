@@ -636,22 +636,29 @@ setup_remote() {
   step "Use Earshot away from home (optional)"
   local cur; cur=$(public_url)
   say "At home, the phone reaches the server over Wi-Fi. Away from home it needs an https address"
-  say "on the internet. Both choices below are free, need no VPN app on the phone, and need no"
-  say "changes to your router. Only devices with your access token can use Earshot."
+  say "on the internet. None of the choices below need a VPN app on the phone or changes to your"
+  say "router. Only devices with your access token can use Earshot."
   [ -n "$cur" ] && info "Now set to: $cur"
   echo
-  say "  1) Tailscale Funnel   - recommended. No domain needed, and the encryption ends on THIS computer,"
+  say "  1) Tailscale Funnel   - free. No domain needed, and the encryption ends on THIS computer,"
   say "                          so nobody in between can read your recordings. Address: https://earshot.<name>.ts.net"
-  say "  2) Cloudflare Tunnel  - if you have a domain. Note: Cloudflare decrypts the traffic on its servers"
+  say "  2) Cloudflare Tunnel  - free if you have a domain. Note: Cloudflare decrypts the traffic on its servers"
   say "                          before passing it on, so Cloudflare could technically see recordings and transcripts."
-  say "  3) Not now            - home Wi-Fi only (you can do this later: sudo earshot remote)"
+  say "  3) Earshot Anywhere   - paid, the easiest: paste one code, pick a name. No account and no domain."
+  say "                          Address: https://<name>.$(anywhere_domain). Uses Cloudflare, so the same note as 2) applies."
+  say "  4) Not now            - home Wi-Fi only (you can do this later: sudo earshot remote)"
   echo
-  case $(choose "Type 1, 2 or 3:" 3) in
+  case $(choose "Type 1, 2, 3 or 4:" 4) in
     1) remote_tailscale ;;
     2) remote_cloudflare ;;
-    3) [ -z "$cur" ] && set_public_url "http://$(lan_ip):$PORT"
+    3) /usr/local/bin/earshot anywhere on < $TTY || warn "Not turned on. Try again later: sudo earshot anywhere" ;;
+    4) [ -z "$cur" ] && set_public_url "http://$(lan_ip):$PORT"
        warn "Home Wi-Fi only. Tip: give this computer a fixed IP address in your router, so the address stays the same." ;;
   esac
+}
+
+anywhere_domain() {   # the domain of the paid addresses, from the relay address in anywhere.py
+  grep -oP 'EARSHOT_RELAY", "https://[^.]+\.\K[^"/]+' "$APP_DIR/server/earshot/anywhere.py" 2>/dev/null || echo earshot.app
 }
 
 # ---- 10. connect the phone and AI -------------------------------------------------------------

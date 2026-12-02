@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__, asr, config, db, models
+from .anywhere import RelayError, anywhere
 from .mcp_tools import http_app as mcp_http_app, mcp
 
 log = logging.getLogger("earshot")
@@ -38,6 +39,7 @@ async def lifespan(_app):
     db.init()
     config.token()
     worker = asr.Worker(engine)
+    anywhere.start()
     async with mcp.session_manager.run():
         yield
 
@@ -324,6 +326,33 @@ def pair_info(request: Request):
     img.save(buf)
     return {"url": url, "token": t, "pair_link": link, "mcp_url": f"{url}/mcp/{config.mcp_token()}",
             "qr_svg": buf.getvalue().decode(), "local": not url.startswith("https://")}
+
+
+# ---- Earshot Anywhere (paid https address, see anywhere.py) ----
+
+@app.get("/api/anywhere", dependencies=[Depends(auth)])
+def anywhere_status():
+    return anywhere.status()
+
+
+@app.get("/api/anywhere/name", dependencies=[Depends(auth)])
+def anywhere_name(name: str = ""):
+    return anywhere.check_name(name)
+
+
+@app.post("/api/anywhere", dependencies=[Depends(auth)])
+def anywhere_on(code: str = Body(...), name: str = Body(...)):
+    try:
+        anywhere.connect(code, name)
+    except RelayError as e:
+        raise HTTPException(400, str(e)) from None
+    anywhere.wait_until_on()
+    return anywhere.status()
+
+
+@app.delete("/api/anywhere", dependencies=[Depends(auth)])
+def anywhere_off():
+    return anywhere.disconnect()
 
 
 @app.get("/api/recordings", dependencies=[Depends(auth)])
